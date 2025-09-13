@@ -44,7 +44,7 @@ executing in such a directory the '--repo' flag must be provided.
 This command scans the git history since the last release, identifies changes
 (feat, fix, BREAKING CHANGE), and calculates the appropriate version bump
 according to semver rules. It then delegates all language-specific file
-modifications, such as updating a CHANGELOG.md or bumping the version in a pom.xml, 
+modifications, such as updating a CHANGELOG.md or bumping the version in a pom.xml,
 to the configured language-specific container.
 
 By default, 'release init' leaves the changes in your local working directory
@@ -133,16 +133,18 @@ func (r *initRunner) run(ctx context.Context) error {
 	}
 
 	commitInfo := &commitInfo{
-		cfg:           r.cfg,
-		state:         r.state,
+		branch:        r.cfg.Branch,
+		commit:        r.cfg.Commit,
+		commitMessage: "chore: create a release",
+		ghClient:      r.ghClient,
+		prType:        release,
 		repo:          r.repo,
 		sourceRepo:    r.sourceRepo,
-		ghClient:      r.ghClient,
-		commitMessage: "chore: create a release",
-		prType:        release,
+		state:         r.state,
 		// Newly created PRs from the `release init` command should have a
 		// `release:pending` GitHub tab to be tracked for release.
 		pullRequestLabels: []string{"release:pending"},
+		push:              r.cfg.Push,
 	}
 	if err := commitAndPush(ctx, commitInfo); err != nil {
 		return fmt.Errorf("failed to commit and push: %w", err)
